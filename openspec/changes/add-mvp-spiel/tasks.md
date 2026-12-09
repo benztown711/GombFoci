@@ -30,7 +30,7 @@
 
 ## 5. Plattform
 
-- [ ] 5.1 PWA (Manifest, Icons, Offline) (`plattform`); E2E-Test startet Spiel im Offline-Modus
+- [x] 5.1 PWA (Manifest, Icons, Offline) (`plattform`); E2E-Test startet Spiel im Offline-Modus
 - [x] 5.2 Gesten-Zoom/Scroll unterbinden, Tippflächen ≥ 44 px, 360-px-Layout; E2E auf kleinstem Viewport grün
 - [x] 5.3 Netzwerkprüfung: E2E-Test bestätigt, dass während eines Spiels keine Anfragen gesendet werden
 
