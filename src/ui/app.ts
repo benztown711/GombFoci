@@ -79,15 +79,24 @@ export class App {
     this.settings = loadSettings(window.innerWidth, window.innerHeight);
     setSound(this.settings.sound);
     const params = new URLSearchParams(location.search);
-    this.testMode = params.has('test');
+    this.testMode = params.has('test') && !params.has('loop');
+    const exposeApi = params.has('test');
     this.seed = params.has('seed') ? Number(params.get('seed')) : null;
     document.addEventListener('visibilitychange', () => {
       if (document.hidden && this.game) this.openPause();
     });
     document.addEventListener('gesturestart', (e) => e.preventDefault());
     document.addEventListener('pointerdown', () => unlockAudio(), { capture: true });
-    if (this.testMode) this.exposeTestApi();
+    if (exposeApi) this.exposeTestApi();
     this.showMenu();
+  }
+
+  private pendingUpdate: (() => void) | null = null;
+
+  /** Neue Version verfügbar: im Menü sofort, im Spiel erst danach neu laden */
+  onUpdateAvailable(apply: () => void): void {
+    this.pendingUpdate = apply;
+    if (!this.game) apply();
   }
 
   private name(t: Team): string {
@@ -100,6 +109,10 @@ export class App {
   // ---------------- Menü ----------------
 
   showMenu(): void {
+    if (this.pendingUpdate) {
+      this.pendingUpdate();
+      return;
+    }
     this.stopLoop();
     this.ro?.disconnect();
     this.game = null;
@@ -164,7 +177,7 @@ export class App {
         </section>
         <div class="grow"></div>
         <button class="primary" id="start">Anpfiff!</button>
-        <div class="links"><button class="link" id="rules">Spielregeln</button><span aria-hidden="true">·</span><button class="link" id="snd">Ton: ${s.sound ? 'an' : 'aus'}</button></div>
+        <div class="links"><button class="link" id="rules">Spielregeln</button><span aria-hidden="true">·</span><span class="ver">v${__APP_VERSION__}</span><span aria-hidden="true">·</span><button class="link" id="snd">Ton: ${s.sound ? 'an' : 'aus'}</button></div>
         <dialog id="rulesDlg" class="sheet">
           <h2>Kurz erklärt</h2>
           <ul>

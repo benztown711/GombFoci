@@ -148,3 +148,22 @@ test('Countdown als Kreis mit Sekunden (spielzeit: Zugtimer)', async ({ page }) 
   await expect(page.locator('#timer svg')).toBeVisible();
   await expect(page.locator('#timer svg')).toHaveAttribute('aria-label', /Noch \d Sekunden/);
 });
+
+test('Spielende im echten Spielablauf: Hauptmenü-Knopf reagiert', async ({ page }) => {
+  await page.goto('./?test&loop&seed=3');
+  await page.getByRole('button', { name: 'Anpfiff!' }).click();
+  await page.evaluate(() => {
+    const g = window.__gomb.state() as unknown as {
+      clock: number;
+      clockStarted: boolean;
+      score: number[];
+    };
+    g.clock = 0.3;
+    g.clockStarted = true;
+    g.score = [1, 0];
+    window.__gomb.setPhase({ name: 'turn', team: 0, t: 5, bonus: false });
+  });
+  await expect(page.getByRole('button', { name: 'Hauptmenü' })).toBeVisible();
+  await page.getByRole('button', { name: 'Hauptmenü' }).click();
+  await expect(page.getByRole('button', { name: 'Anpfiff!' })).toBeVisible();
+});
