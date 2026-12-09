@@ -70,4 +70,9 @@ jobs:
             -f merge_method=squash -f sha="$SHA"
       - name: Deployment starten
         # Ein Merge mit dem Standard-Token löst keinen Push-Workflow aus, daher explizit.
-        run: gh workflow run deploy.yml --repo "${{ github.repository }}" --ref main
+        run: |
+          for i in 1 2 3 4 5 6; do
+            gh workflow run deploy.yml --repo "${{ github.repository }}" --ref main && exit 0
+            sleep $((i * 5))
+          done
+          exit 1

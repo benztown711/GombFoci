@@ -22,7 +22,7 @@ Beim Elfmeter SHALL nur Ball, ein Schütze und der Torwart des verteidigenden Te
 - **THEN** gilt der Elfmeter als verschossen
 
 ### Requirement: Elfmeterpunkt
-Der Ball SHALL auf dem Elfmeterpunkt liegen, der mit 20 % der Feldlänge Abstand vor dem Tor liegt.
+Der Ball SHALL auf dem Elfmeterpunkt liegen. Startwert für den Abstand zum Tor sind 50 % der Feldlänge (Mittellinie); der Wert ist eine zentrale Einstellung und wird im Spieltest justiert.
 
 #### Scenario: Ballposition
 - **WHEN** ein Elfmeter beginnt

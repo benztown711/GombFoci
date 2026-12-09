@@ -7,7 +7,7 @@ Beschreibt das Spielfeld als glatte Tischfläche mit zwei Toren sowie die Anordn
 ## ADDED Requirements
 
 ### Requirement: Spielfeldmaße
-Das Spielfeld SHALL ein Rechteck im Seitenverhältnis 2:3 sein, mit Mittellinie, Mittelkreis, zwei Strafräumen, Elfmeterpunkten und je einem Tor in der Mitte der kurzen Seiten. Das Tor MUST so breit sein, dass etwa 5 Balldurchmesser hineinpassen.
+Das Spielfeld SHALL ein Rechteck im Seitenverhältnis 2:3 sein, mit Mittellinie, Mittelkreis, zwei Strafräumen, Elfmeterpunkten und je einem Tor in der Mitte der kurzen Seiten. Die Torbreite MUST eine zentrale Einstellung sein, Startwert etwa 5 Balldurchmesser, Justierung im Spieltest.
 
 #### Scenario: Feld wird gezeichnet
 - **WHEN** ein Spiel startet
