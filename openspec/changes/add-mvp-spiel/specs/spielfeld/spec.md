@@ -7,7 +7,7 @@ Beschreibt das Spielfeld als glatte Tischfläche mit zwei Toren sowie die Anordn
 ## ADDED Requirements
 
 ### Requirement: Spielfeldmaße
-Das Spielfeld SHALL ein Rechteck im Seitenverhältnis 2:3 sein, mit Mittellinie, Mittelkreis, zwei Strafräumen, Elfmeterpunkten und je einem Tor in der Mitte der kurzen Seiten. Die Torbreite MUST eine zentrale Einstellung sein, Startwert etwa 5 Balldurchmesser, Justierung im Spieltest.
+Das Spielfeld SHALL ein Rechteck im Seitenverhältnis 2:3 sein, mit Mittellinie, Mittelkreis, zwei Strafräumen, Elfmeterpunkten und je einem Tor in der Mitte der kurzen Seiten. Die Torbreite MUST eine zentrale Einstellung sein, Startwert etwa 7,5 Balldurchmesser (Torbreite rund das 4-fache eines Figurendurchmessers), Justierung im Spieltest. Figuren sind etwa 1,8-mal so groß wie der Ball.
 
 #### Scenario: Feld wird gezeichnet
 - **WHEN** ein Spiel startet
@@ -15,6 +15,10 @@ Das Spielfeld SHALL ein Rechteck im Seitenverhältnis 2:3 sein, mit Mittellinie,
 
 ### Requirement: Ausrichtung nach Bildschirm
 Im Hochformat SHALL das Feld senkrecht (Tore oben und unten), im Querformat waagerecht (Tore links und rechts) dargestellt werden und den Bildschirm bestmöglich ausfüllen. Ein Drehen des Geräts MUST den Spielstand unverändert lassen.
+
+#### Scenario: Handy quer
+- **WHEN** das Spiel auf einem Handy im Querformat geöffnet wird
+- **THEN** liegt das Feld waagerecht, die Anzeigetafel steht am Rand und das Feld nutzt die volle Höhe
 
 #### Scenario: Gerät drehen
 - **WHEN** während eines laufenden Spiels das Handy vom Hoch- ins Querformat gedreht wird
