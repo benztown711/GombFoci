@@ -56,9 +56,13 @@ Landet oder rollt der geworfene Ball wieder ins Aus, SHALL das andere Team den n
 - **WHEN** der eingeworfene Ball direkt wieder ins Seitenaus rollt
 - **THEN** hat das andere Team Einwurf
 
-### Requirement: Kein Tor direkt aus dem Wurf
-Ein Ball, der aus dem Wurf ohne weitere Berührung durch eine Figur ins Tor rollt, SHALL nicht als Tor zählen und MUST zu Abstoß für das verteidigende Team führen.
+### Requirement: Kein Tor aus dem Wurf
+Tore SHALL nur durch einen Schnipser entstehen. Gelangt der geworfene Ball ins Tor, bevor er zur Ruhe gekommen ist, MUST das kein Tor sein, auch wenn er unterwegs Figuren berührt hat; es folgt Abstoß für das Team, dem das Tor gehört.
 
 #### Scenario: Wurf rollt ins Tor
 - **WHEN** ein Eckwurf direkt ins Tor rollt
+- **THEN** zählt kein Tor und es gibt Abstoß
+
+#### Scenario: Wurf prallt von Figur ins Tor
+- **WHEN** der geworfene Ball von einer Figur abprallt und ins Tor rollt
 - **THEN** zählt kein Tor und es gibt Abstoß
