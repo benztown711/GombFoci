@@ -24,15 +24,15 @@
 ## 4. Darstellung und Bedienung
 
 - [ ] 4.1 Canvas-Darstellung nach freigegebenem Mockup, Skalierung und Drehung (`spielfeld`); Playwright-Screenshots Handy hoch/quer und Desktop stimmen
-- [ ] 4.2 Eingabe Schleuder-Schnipser, Zielhilfe, Wurf-Zielpunkt, Aufstellen per Ziehen (`schnipsen`, `standardsituationen`, `anstoss`); E2E-Test spielt Anstoß und Einwurf per Touch
-- [ ] 4.3 Start-, Einstellungs-, Pausen- und Endbildschirm mit lokaler Speicherung (`spieleinrichtung`, `spielzeit`); E2E-Test für Einstellungen merken
-- [ ] 4.4 Anzeigetafel, Hinweise, Tor-Jubel, Töne, Ton-Schalter (`spielanzeige`); E2E-Test Tor mit Jubel und Überspringen
+- [x] 4.2 Eingabe Schleuder-Schnipser, Zielhilfe, Wurf-Zielpunkt, Aufstellen per Ziehen (`schnipsen`, `standardsituationen`, `anstoss`); E2E-Test spielt Anstoß und Einwurf per Touch
+- [x] 4.3 Start-, Einstellungs-, Pausen- und Endbildschirm mit lokaler Speicherung (`spieleinrichtung`, `spielzeit`); E2E-Test für Einstellungen merken
+- [x] 4.4 Anzeigetafel, Hinweise, Tor-Jubel, Töne, Ton-Schalter (`spielanzeige`); E2E-Test Tor mit Jubel und Überspringen
 
 ## 5. Plattform
 
-- [ ] 5.1 PWA (Manifest, Icons, Offline) (`plattform`); E2E-Test startet Spiel im Offline-Modus
-- [ ] 5.2 Gesten-Zoom/Scroll unterbinden, Tippflächen ≥ 44 px, 360-px-Layout; E2E auf kleinstem Viewport grün
-- [ ] 5.3 Netzwerkprüfung: E2E-Test bestätigt, dass während eines Spiels keine Anfragen gesendet werden
+- [x] 5.1 PWA (Manifest, Icons, Offline) (`plattform`); E2E-Test startet Spiel im Offline-Modus
+- [x] 5.2 Gesten-Zoom/Scroll unterbinden, Tippflächen ≥ 44 px, 360-px-Layout; E2E auf kleinstem Viewport grün
+- [x] 5.3 Netzwerkprüfung: E2E-Test bestätigt, dass während eines Spiels keine Anfragen gesendet werden
 
 ## 6. Gesamtabnahme
 
