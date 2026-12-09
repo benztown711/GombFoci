@@ -5,6 +5,8 @@ import {
   confirmSetup,
   createGame,
   drainEvents,
+  EDGE_MARGIN,
+  nudgeBall,
   flick,
   getBall,
   getPiece,
@@ -123,22 +125,54 @@ describe('zugregeln', () => {
     expect(s.phase).toMatchObject({ name: 'turn', team: 1 });
   });
 
-  it('Eigener Mitspieler zuerst: kein Foul', () => {
+  it('Eigener Mitspieler zuerst, dann Ball: kein Foul', () => {
     const s = turnSituation(0);
     clearField(s);
-    put(s, 't0p2', { x: 50, y: 90 });
-    put(s, 'ball', { x: 50, y: 70 });
-    shootUp(s, { x: 50, y: 105 }, 0.5);
+    put(s, 't0p2', { x: 53.5, y: 98 });
+    put(s, 'ball', { x: 30, y: 88 });
+    put(s, 't0p1', { x: 50, y: 110 });
+    flick(s, 't0p1', up, 0.9);
+    runWhileMoving(s);
     expect(s.fouls).toEqual([0, 0]);
   });
 
-  it('Ball verfehlt: kein Foul, anderes Team ist dran', () => {
+  it('Ball verfehlt (zu schwacher Schnipser): Foul, anderes Team ist dran', () => {
     const s = turnSituation(0);
     clearField(s);
     put(s, 'ball', { x: 80, y: 50 });
     shootUp(s, { x: 40, y: 110 }, 0.3);
-    expect(s.fouls).toEqual([0, 0]);
+    expect(s.fouls).toEqual([1, 0]);
     expect(s.phase).toMatchObject({ name: 'turn', team: 1 });
+  });
+
+  it('Nur eigenen Mitspieler getroffen, Ball nie: Foul', () => {
+    const s = turnSituation(0);
+    clearField(s);
+    put(s, 't0p2', { x: 50, y: 90 });
+    put(s, 'ball', { x: 80, y: 40 });
+    shootUp(s, { x: 50, y: 105 }, 0.5);
+    expect(s.fouls[0]).toBe(1);
+  });
+
+  it('Ball an der Seitenlinie wird eine Figurenbreite ins Feld gelegt (Ball am Rand)', () => {
+    const s = turnSituation(0);
+    clearField(s);
+    put(s, 'ball', { x: FIELD.right - 6, y: 70 });
+    put(s, 't0p1', { x: FIELD.right - 6, y: 85 });
+    flick(s, 't0p1', up, 0.3);
+    runWhileMoving(s);
+    const b = getBall(s).pos;
+    expect(b.x).toBeLessThanOrEqual(FIELD.right - EDGE_MARGIN + 1e-9);
+    expect(s.phase.name).toBe('turn');
+  });
+
+  it('Ball in der Ecke wird von beiden Linien weg gelegt', () => {
+    const s = turnSituation(0);
+    clearField(s);
+    put(s, 'ball', { x: FIELD.left + 1, y: FIELD.top + 1 });
+    nudgeBall(s);
+    expect(getBall(s).pos.x).toBeGreaterThanOrEqual(FIELD.left + EDGE_MARGIN);
+    expect(getBall(s).pos.y).toBeGreaterThanOrEqual(FIELD.top + EDGE_MARGIN);
   });
 
   it('Tor nach Foul zählt nicht, Abstoß für das gefoulte Team', () => {

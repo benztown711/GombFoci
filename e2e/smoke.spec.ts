@@ -106,3 +106,45 @@ test('Keine Datenübertragung während des Spiels (plattform: Kostenlos und ohne
   await step(page, 20);
   expect(requests).toEqual([]);
 });
+
+test('Kraft durch Halten: ohne Ziehen lädt die Kraft und zielt auf den Ball (schnipsen)', async ({
+  page,
+}) => {
+  await startGame(page);
+  await page.evaluate(() => {
+    const g = window.__gomb;
+    g.setPhase({ name: 'turn', team: 0, t: 15, bonus: false });
+    g.put('ball', 90, 60);
+    g.put('t0p1', 90, 80);
+  });
+  const p = await screenPos(page, 't0p1');
+  await page.mouse.move(p.x, p.y);
+  await page.mouse.down();
+  await step(page, 1.6);
+  await expect(page.locator('#powerVal')).toHaveText('100 %');
+  await page.mouse.up();
+  expect(await phase(page)).toBe('moving');
+});
+
+test('Endbildschirm: Hauptmenü und Revanche funktionieren', async ({ page }) => {
+  await startGame(page);
+  await page.evaluate(() => {
+    window.__gomb.setPhase({ name: 'ended', winner: 0 });
+    window.__gomb.step(0.05);
+  });
+  await page.getByRole('button', { name: 'Hauptmenü' }).click();
+  await expect(page.getByRole('button', { name: 'Anpfiff!' })).toBeVisible();
+  await page.getByRole('button', { name: 'Anpfiff!' }).click();
+  await page.evaluate(() => {
+    window.__gomb.setPhase({ name: 'ended', winner: 1 });
+    window.__gomb.step(0.05);
+  });
+  await page.getByRole('button', { name: 'Revanche' }).click();
+  await expect(page.locator('#cv')).toBeVisible();
+});
+
+test('Countdown als Kreis mit Sekunden (spielzeit: Zugtimer)', async ({ page }) => {
+  await startGame(page);
+  await expect(page.locator('#timer svg')).toBeVisible();
+  await expect(page.locator('#timer svg')).toHaveAttribute('aria-label', /Noch \d Sekunden/);
+});

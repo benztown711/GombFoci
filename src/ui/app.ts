@@ -25,6 +25,9 @@ import { loadSettings, PALETTE, saveSettings, toGameSettings, type AppSettings }
 import { computeView, toScreen, toWorld, type View } from './view';
 
 const MAX_PULL = 28;
+/** Innerhalb dieses Abstands (Weltmaß) zur Figur lädt Halten die Kraft auf */
+const HOLD_ZONE = 6;
+const HOLD_FULL_MS = 1500;
 const THROW_NAMES: Record<ThrowKind, string> = {
   einwurf: 'Einwurf',
   ecke: 'Ecke',
@@ -47,7 +50,7 @@ const LOGO =
   '<svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20" fill="#e8d3a6" stroke="#8a6232" stroke-width="2"/><circle cx="22" cy="22" r="14" fill="none" stroke="#b98a4e" stroke-width="1.5"/><circle cx="18" cy="18" r="2.4" fill="#6d4b24"/><circle cx="26" cy="18" r="2.4" fill="#6d4b24"/><circle cx="18" cy="26" r="2.4" fill="#6d4b24"/><circle cx="26" cy="26" r="2.4" fill="#6d4b24"/></svg>';
 
 type Drag =
-  | { mode: 'flick'; id: string; pointer: Vec }
+  | { mode: 'flick'; id: string; pointer: Vec; holdStart: number }
   | { mode: 'place'; id: string }
   | { mode: 'throw'; target: Vec }
   | null;
@@ -365,12 +368,12 @@ export class App {
       if (id) this.drag = { mode: 'place', id };
     } else if (ph.name === 'turn') {
       const id = this.pieceAt(p, ids);
-      if (id) this.drag = { mode: 'flick', id, pointer: p };
+      if (id) this.drag = { mode: 'flick', id, pointer: p, holdStart: this.now() };
     } else if (ph.name === 'kickoffShot' || ph.name === 'penaltyShot') {
       const id = this.pieceAt(p, ids);
       if (id) {
         this.selected = id;
-        this.drag = { mode: 'flick', id, pointer: p };
+        this.drag = { mode: 'flick', id, pointer: p, holdStart: this.now() };
       } else {
         const sel =
           this.selected && ids.has(this.selected)
@@ -401,8 +404,14 @@ export class App {
     const g = this.game;
     if (!g || !this.drag) return;
     if (this.drag.mode === 'place') placePiece(g, this.drag.id, p);
-    else if (this.drag.mode === 'flick') this.drag.pointer = p;
-    else this.drag.target = p;
+    else if (this.drag.mode === 'flick') {
+      const piece = g.bodies.find((b) => b.id === (this.drag as { id: string }).id)!;
+      // Verlässt der Zeiger die Haltezone, zählt die Zuglänge; zurück in der Zone startet das Laden neu
+      const wasOut = len(sub(piece.pos, this.drag.pointer)) > HOLD_ZONE;
+      const isOut = len(sub(piece.pos, p)) > HOLD_ZONE;
+      if (wasOut && !isOut) this.drag.holdStart = this.now();
+      this.drag.pointer = p;
+    } else this.drag.target = p;
     this.draw();
     this.updatePower();
   }
@@ -413,15 +422,35 @@ export class App {
     this.drag = null;
     if (!g || !d) return;
     if (d.mode === 'flick') {
-      const piece = g.bodies.find((b) => b.id === d.id)!;
-      const pull = sub(piece.pos, p);
-      const power = Math.min(1, len(pull) / MAX_PULL);
-      flick(g, d.id, pull, power);
+      d.pointer = p;
+      const shot = this.shotFor(d);
+      if (shot) flick(g, d.id, shot.dir, shot.power);
     } else if (d.mode === 'throw') {
       if (g.phase.name === 'throw' && dist(p, g.phase.from) > 2) throwBall(g, p);
     }
     this.updatePower();
     this.draw();
+  }
+
+  private now(): number {
+    return this.testMode ? this.time * 1000 : performance.now();
+  }
+
+  /** Richtung und Kraft eines Schnippers: Zuglänge oder Haltedauer (schnipsen: Kraft durch Halten) */
+  private shotFor(d: {
+    id: string;
+    pointer: Vec;
+    holdStart: number;
+  }): { dir: Vec; power: number } | null {
+    const g = this.game!;
+    const piece = g.bodies.find((b) => b.id === d.id);
+    if (!piece) return null;
+    const pull = sub(piece.pos, d.pointer);
+    const pl = len(pull);
+    if (pl > HOLD_ZONE) return { dir: pull, power: Math.min(1, pl / MAX_PULL) };
+    const power = Math.min(1, Math.max(0, this.now() - d.holdStart) / HOLD_FULL_MS);
+    const dir = pl > 1.5 ? pull : sub(getBall(g).pos, piece.pos);
+    return { dir, power };
   }
 
   private openPause(): void {
@@ -446,7 +475,8 @@ export class App {
       const dt = Math.min(0.05, (now - this.last) / 1000);
       this.last = now;
       this.frame(dt);
-      this.raf = requestAnimationFrame(loop);
+      // frame() kann die Schleife beenden (Spielende): dann nicht neu anmelden
+      if (this.raf) this.raf = requestAnimationFrame(loop);
     };
     this.raf = requestAnimationFrame(loop);
   }
@@ -465,9 +495,13 @@ export class App {
     }
     for (const e of drainEvents(g)) this.onEvent(e);
     this.updateConfetti(dt);
+    if (g.phase.name === 'ended') {
+      this.showEnd();
+      return;
+    }
     this.updateHud();
+    this.updatePower();
     this.draw();
-    if (g.phase.name === 'ended') this.showEnd();
   }
 
   private onEvent(e: GameEvent): void {
@@ -561,11 +595,8 @@ export class App {
     let aim: Overlay['aim'];
     const drag = this.drag;
     if (drag?.mode === 'flick') {
-      const piece = g.bodies.find((b) => b.id === drag.id);
-      if (piece) {
-        const pull = sub(piece.pos, drag.pointer);
-        aim = { pieceId: piece.id, pull, power: Math.min(1, len(pull) / MAX_PULL) };
-      }
+      const shot = this.shotFor(drag);
+      if (shot) aim = { pieceId: drag.id, pull: shot.dir, power: shot.power };
     }
     render(
       this.ctx,
@@ -591,8 +622,7 @@ export class App {
     let v = 0;
     let lbl = 'Kraft';
     if (this.drag?.mode === 'flick') {
-      const piece = g.bodies.find((b) => b.id === (this.drag as { id: string }).id)!;
-      v = Math.min(1, len(sub(piece.pos, this.drag.pointer)) / MAX_PULL);
+      v = this.shotFor(this.drag)?.power ?? 0;
     } else if (this.drag?.mode === 'throw' && g.phase.name === 'throw') {
       lbl = 'Wurf';
       v = Math.min(1, dist(this.drag.target, g.phase.from) / 67);
@@ -624,6 +654,7 @@ export class App {
     let turn = '';
     let hint = '';
     let timer: number | null = null;
+    let total = 5;
     let done = false;
     switch (ph.name) {
       case 'coinToss':
@@ -644,13 +675,15 @@ export class App {
         break;
       case 'turn':
         turn = `${this.name(ph.team)} ist dran`;
-        hint = 'Figur ziehen und loslassen. Ball zuerst treffen!';
+        hint = 'Figur ziehen und loslassen oder gedrückt halten. Ball zuerst treffen!';
         timer = ph.t;
+        total = g.settings.turnSeconds;
         break;
       case 'throw':
         turn = `${THROW_NAMES[ph.kind]} ${this.name(ph.team)}`;
         hint = 'Zielpunkt ziehen und loslassen. Der Knopf landet im Kreis und rollt aus.';
         timer = ph.t;
+        total = g.settings.turnSeconds;
         break;
       case 'throwFlight':
       case 'moving':
@@ -684,11 +717,36 @@ export class App {
     $('turn')!.textContent = turn;
     $('turn')!.style.setProperty('--team', at === null ? 'transparent' : this.color(at));
     $('hint')!.textContent = hint;
-    $('timer')!.textContent = timer === null ? '' : `${Math.ceil(timer)} s`;
-    $('timer')!.classList.toggle('urgent', timer !== null && timer <= 2);
+    this.updateTimer(timer, total);
     $('doneBtn')!.hidden = !done;
     const banner = $('banner')!;
     if (ph.name !== 'celebration' && !banner.hidden) banner.hidden = true;
+  }
+
+  private lastBeep = -1;
+
+  /** Kreis-Ladebalken mit Restsekunden, Piepen ab 3 s (spielzeit: Zugtimer) */
+  private updateTimer(t: number | null, total: number): void {
+    const el = this.root.querySelector<HTMLElement>('#timer');
+    if (!el) return;
+    if (t === null || this.game?.paused) {
+      if (t === null) {
+        el.innerHTML = '';
+        this.lastBeep = -1;
+      }
+      return;
+    }
+    const secs = Math.max(0, Math.ceil(t));
+    const frac = Math.max(0, Math.min(1, t / total));
+    const C = 94.25; // 2*pi*15
+    const urgent = secs <= 3;
+    el.classList.toggle('urgent', urgent);
+    el.innerHTML = `<svg width="40" height="40" viewBox="0 0 36 36" role="img" aria-label="Noch ${secs} Sekunden"><circle cx="18" cy="18" r="15" fill="none" stroke="#5a3519" stroke-width="4"/><circle cx="18" cy="18" r="15" fill="none" stroke="${urgent ? '#ff8a7a' : '#ffd36b'}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${(frac * C).toFixed(2)} ${C}" transform="rotate(-90 18 18)"/><text x="18" y="22.5" text-anchor="middle" font-size="13" font-family="DM Mono, monospace" fill="${urgent ? '#ff8a7a' : '#ffd36b'}">${secs}</text></svg>`;
+    if (urgent && secs > 0 && secs !== this.lastBeep) {
+      this.lastBeep = secs;
+      sfx.beep(secs === 1);
+    }
+    if (!urgent) this.lastBeep = -1;
   }
 
   private showEnd(): void {
@@ -697,6 +755,7 @@ export class App {
     const w = g.phase.winner;
     this.stopLoop();
     this.ro?.disconnect();
+    this.game = null;
     const so = g.shootout;
     const marks = (t: Team) =>
       so

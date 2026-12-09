@@ -35,6 +35,9 @@ import { anyMoving, ballState, step, type Body, type Team } from './physics';
 import { createRng } from './rng';
 import { add, clamp, dist, len, norm, scale, sub, v, type Vec } from './vec';
 
+/** Mindestabstand des ruhenden Balls zu den Linien: eine Figurenbreite */
+export const EDGE_MARGIN = PIECE_R * 2;
+
 export type { Team } from './physics';
 export type Formation = '1+1' | '2+1' | '3+1' | '4+1';
 export type ThrowKind = 'einwurf' | 'ecke' | 'abstoss';
@@ -53,6 +56,8 @@ interface MoveCtx {
   team: Team;
   pieceId?: string;
   firstContact: 'ball' | 'own' | 'opp' | null;
+  /** hat die geschnippte Figur den Ball irgendwann berührt? */
+  touchedBall: boolean;
   goalOf: Team | null;
   penaltyMode?: PenaltyMode;
 }
@@ -85,6 +90,7 @@ export type GameEvent =
   | { type: 'flick'; team: Team }
   | { type: 'timeUp' }
   | { type: 'shootoutStart' }
+  | { type: 'ballNudged' }
   | { type: 'end'; winner: Team | null };
 
 export interface GameState {
@@ -395,7 +401,15 @@ export function flick(s: GameState, id: string, dir: Vec, power: number): boolea
   p.vel = scale(norm(dir), clamp(power, 0, 1) * MAX_FLICK_SPEED);
   s.phase = {
     name: 'moving',
-    ctx: { kind, team, pieceId: id, firstContact: null, goalOf: null, penaltyMode },
+    ctx: {
+      kind,
+      team,
+      pieceId: id,
+      firstContact: null,
+      touchedBall: false,
+      goalOf: null,
+      penaltyMode,
+    },
   };
   s.events.push({ type: 'flick', team });
   return true;
@@ -531,7 +545,13 @@ function fixedStep(s: GameState): void {
         ball.vel = { ...ph.rollVel };
         s.phase = {
           name: 'moving',
-          ctx: { kind: 'throw', team: ph.team, firstContact: null, goalOf: null },
+          ctx: {
+            kind: 'throw',
+            team: ph.team,
+            firstContact: null,
+            touchedBall: false,
+            goalOf: null,
+          },
         };
         checkBall(s);
       }
@@ -576,6 +596,7 @@ function simulate(s: GameState, ctx: MoveCtx): void {
     }
     const ballHit = a.kind === 'ball' ? b : b.kind === 'ball' ? a : null;
     if (ballHit?.team !== undefined) s.lastTouch = ballHit.team;
+    if (ballHit && ballHit.id === ctx.pieceId) ctx.touchedBall = true;
   }
   if (s.phase.name !== 'moving') return;
   if (checkBall(s)) return;
@@ -631,13 +652,14 @@ function resolveRest(s: GameState, ctx: MoveCtx): void {
     } else if (s.timeUp) {
       finishMatch(s);
     } else {
+      nudgeBall(s);
       startTurn(s, ctx.team, true);
     }
     return;
   }
 
-  // Schnipser
-  const fouled = ctx.firstContact === 'opp';
+  // Schnipser: Gegner zuerst oder Ball nie berührt = Foul
+  const fouled = ctx.firstContact === 'opp' || !ctx.touchedBall;
   if (fouled) {
     s.fouls[ctx.team] += 1;
     s.events.push({ type: 'foul', team: ctx.team, count: s.fouls[ctx.team] });
@@ -657,6 +679,7 @@ function resolveRest(s: GameState, ctx: MoveCtx): void {
       return;
     }
     if (s.timeUp) return finishMatch(s);
+    nudgeBall(s);
     startTurn(s, other(ctx.team));
     return;
   }
@@ -678,7 +701,27 @@ function resolveRest(s: GameState, ctx: MoveCtx): void {
     return;
   }
   if (s.timeUp) return finishMatch(s);
+  nudgeBall(s);
   startTurn(s, other(ctx.team));
+}
+
+/** Ball am Rand eine Figurenbreite ins Feld legen (zugregeln: Ball am Rand) */
+export function nudgeBall(s: GameState): void {
+  const ball = getBall(s);
+  const m = EDGE_MARGIN;
+  const lo = { x: FIELD.left + m, y: FIELD.top + m };
+  const hi = { x: FIELD.right - m, y: FIELD.bottom - m };
+  let p = v(clamp(ball.pos.x, lo.x, hi.x), clamp(ball.pos.y, lo.y, hi.y));
+  if (p.x === ball.pos.x && p.y === ball.pos.y) return;
+  // Richtung ins Feld (für den Fall, dass dort eine Figur liegt)
+  const dir = norm(sub(CENTER, p));
+  for (let i = 0; i < 40; i++) {
+    const blocked = pieces(s).some((q) => !q.hidden && dist(q.pos, p) < q.r + ball.r + 0.2);
+    if (!blocked) break;
+    p = add(p, scale(dir, 1));
+  }
+  ball.pos = p;
+  s.events.push({ type: 'ballNudged' });
 }
 
 function resolvePenalty(s: GameState, shooter: Team, mode: PenaltyMode, scored: boolean): void {

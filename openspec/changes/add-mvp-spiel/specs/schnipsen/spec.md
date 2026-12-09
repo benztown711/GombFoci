@@ -24,6 +24,13 @@ Nach Auswahl SHALL der Spieler von der Figur weg ziehen; Schussrichtung ist entg
 - **WHEN** der Spieler nur minimal zieht und loslässt
 - **THEN** wird nicht geschossen und der Zug läuft weiter
 
+### Requirement: Kraft durch Halten
+Bleibt der Finger bzw. die Maus nach dem Auswählen nahe an der Figur, SHALL die Kraft mit der Haltedauer steigen (0 auf 100 % in etwa 1,5 s, danach bleibt sie bei 100 %). Die Richtung ergibt sich aus einer kleinen Ziehbewegung; ohne Ziehen zielt der Schnipser auf den Ball. Wird weiter gezogen, gilt wieder die Zuglänge als Kraft.
+
+#### Scenario: Halten am Spielfeldrand
+- **WHEN** der Spieler eine Figur am Rand antippt und 1,5 Sekunden hält, ohne zu ziehen
+- **THEN** zeigt die Kraftanzeige 100 % und der Pfeil zeigt auf den Ball; beim Loslassen wird mit voller Kraft auf den Ball geschnippt
+
 ### Requirement: Zielhilfe
 Während des Ziehens SHALL eine Richtungslinie und eine Kraftanzeige (0 bis 100 %) erscheinen. Die Linie MUST nur die Richtung zeigen, nicht den Abprallweg am Ball.
 
