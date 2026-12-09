@@ -66,7 +66,7 @@ describe('Bewegungsphysik (schnipsen)', () => {
   });
 
   it('Pfostentreffer: Ball prallt ab', () => {
-    const b = ball(40, 30);
+    const b = ball(35, 30);
     b.vel = { x: 0, y: -100 };
     run([b]);
     expect(b.pos.y).toBeGreaterThan(FIELD.top);

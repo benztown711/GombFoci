@@ -67,4 +67,4 @@ Erstes Release, keine Migration. Rollback = Revert-Commit auf `main`, Deployment
 ## Open Questions
 
 - Finale Optik nach Mockup-Freigabe (ändert keine Regel).
-- Feintuning nach erstem Spieltest: Physik-Konstanten, Elfmeter-Abstand (Start 50 %), Torbreite (Start ca. 5 Balldurchmesser).
+- Feintuning nach erstem Spieltest: Physik-Konstanten, Elfmeter-Abstand (Start 50 %), Torbreite (Start ca. 7,5 Balldurchmesser).
