@@ -14,7 +14,11 @@ Die Spieluhr SHALL ab dem ersten Anstoß rückwärts laufen, auch während Beweg
 - **THEN** steht die Spieluhr bis zum nächsten Anstoß
 
 ### Requirement: Zugtimer
-Jeder Zug SHALL einen sichtbaren Countdown haben (gewählte Zugzeit). Läuft er ab, bevor geschnippt oder geworfen wurde, MUST der Zug verfallen und das andere Team am Zug sein. Bei einem Wurf verfällt nur der Wurf; der Ball wird dem anderen Team zum Wurf gegeben.
+Jeder Zug SHALL einen sichtbaren Countdown als Kreis-Ladebalken mit den Restsekunden in der Mitte haben (gewählte Zugzeit). Ab 3 Sekunden Restzeit MUST jede Sekunde ein kurzer Piepton kommen (wenn Ton an). Läuft er ab, bevor geschnippt oder geworfen wurde, MUST der Zug verfallen und das andere Team am Zug sein. Bei einem Wurf verfällt nur der Wurf; der Ball wird dem anderen Team zum Wurf gegeben.
+
+#### Scenario: Countdown-Piepen
+- **WHEN** die Zugzeit auf 3, 2 und 1 Sekunde fällt
+- **THEN** ertönt jeweils ein kurzer Piepton und der Kreis-Ladebalken ist fast leer
 
 #### Scenario: Zug verfällt
 - **WHEN** Team 1 innerhalb der Zugzeit nicht schnippt

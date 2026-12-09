@@ -62,4 +62,5 @@ export const sfx = {
     [523, 659, 784].forEach((f, i) => tone(f, 0.5, 'triangle', 0.12, 0.1 + i * 0.12));
   },
   foul: () => tone(300, 0.25, 'sawtooth', 0.12),
+  beep: (last: boolean) => tone(last ? 1320 : 880, 0.09, 'sine', 0.12),
 };
