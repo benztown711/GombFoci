@@ -2,10 +2,10 @@
 
 ## 1. Projektgerüst und Pipeline
 
-- [ ] 1.1 Vite + TypeScript-Projekt mit Lint, Prettier, Vitest und Playwright anlegen; `npm run check` läuft lokal grün
-- [ ] 1.2 `ci.yml` (Typprüfung, Lint, Unit, Build, E2E, `openspec validate --strict`) anlegen; ein Test-PR zeigt grüne Checks
+- [x] 1.1 Vite + TypeScript-Projekt mit Lint, Prettier, Vitest und Playwright anlegen; `npm run check` läuft lokal grün
+- [x] 1.2 `ci.yml` (Typprüfung, Lint, Unit, Build, E2E, `openspec validate --strict`) anlegen; ein Test-PR zeigt grüne Checks
 - [ ] 1.3 `automerge.yml` und `deploy.yml` anlegen; ein grüner PR wird automatisch gemergt und die Seite ist online erreichbar
-- [ ] 1.4 README auf Deutsch (Spielen, Mitentwickeln, Ablauf mit OpenSpec); Link zur Live-Seite funktioniert
+- [x] 1.4 README auf Deutsch (Spielen, Mitentwickeln, Ablauf mit OpenSpec); Link zur Live-Seite funktioniert
 
 ## 2. Mockups
 

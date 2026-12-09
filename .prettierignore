@@ -1,0 +1,4 @@
+openspec/
+.agents/
+.claude/
+dist/
