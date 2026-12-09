@@ -12,7 +12,8 @@ export default defineConfig({
   plugins: [
     // plattform: App-Symbol und offline
     VitePWA({
-      registerType: 'autoUpdate',
+      registerType: 'prompt',
+      injectRegister: false,
       includeAssets: ['icon.svg', 'apple-touch-icon.png'],
       manifest: {
         name: 'Gomb Foci',
