@@ -12,3 +12,5 @@ Dieses Projekt folgt [OpenSpec](https://github.com/Fission-AI/OpenSpec):
 - Pull Requests werden automatisch gemergt und veröffentlicht, sobald alle Tests grün sind.
 
 Aktueller Stand: Spezifikation des ersten spielbaren Spiels in `openspec/changes/add-mvp-spiel/`.
+
+**Live:** https://benztown711.github.io/GombFoci/
