@@ -1,0 +1,45 @@
+schema: spec-driven
+
+context: |
+  Language: de
+  All artifacts must be written in de.
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+
+  Projekt: "Gomb Foci", digitale Umsetzung des ungarischen Knopf-Fussballs
+  (Tischfussball mit Schnipp-Spielfiguren und einem Knopf als Ball).
+  Laeuft im Browser auf PC, Laptop, Tablet und Handy (Touch und Maus).
+  Grundprinzipien:
+  - Komplett kostenlos: nur Free-Tier-Dienste, keine Gebuehren, keine Werbung.
+  - Keine Nutzerkonten, kein Tracking, keine personenbezogenen Daten.
+  - Oberflaeche auf Deutsch, Texte zentral gepflegt (spaeter Ungarisch moeglich).
+  - Product Owner (Atti) gibt nur Mockups frei und testet; Merge und Deployment
+    laufen vollautomatisch, sobald alle Tests gruen sind.
+  - Jede Spielregel ist eine testbare Anforderung mit Szenarien.
+
+rules:
+  proposal:
+    - Immer einen Abschnitt "Nicht im Umfang" fuehren.
+  tasks:
+    - Jede Aufgabe nennt ihren automatisierten Test.
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+# Example:
+#   rules:
+#     proposal:
+#       - Keep proposals under 500 words
+#       - Always state what is out of scope
+#     tasks:
+#       - Break tasks into chunks of max 2 hours
+
+# Per-operation guidance (optional)
+# Add advisory guidance for how apply and archive work should be conducted.
+# This is separate from artifact rules above.
+# Example:
+#   operations:
+#     apply:
+#       guidance:
+#         - Keep test summaries concise
+#     archive:
+#       guidance:
+#         - Summarize the archive outcome before finishing
